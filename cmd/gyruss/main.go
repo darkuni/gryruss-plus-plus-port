@@ -32,6 +32,7 @@ import (
 
 	"gyruss/internal/assets"
 	"gyruss/internal/board"
+	"gyruss/internal/dipui"
 	"gyruss/internal/drums"
 	"gyruss/internal/stats"
 	"gyruss/internal/video"
@@ -59,6 +60,15 @@ type app struct {
 	toast  string
 	toastT int
 	hsNext time.Time
+
+	// DIP switch screen
+	dip      *dipui.Screen
+	hoverBtn bool
+	prevNav  [5]bool
+	dipMX    int
+	dipMY    int
+	// where the last picture went on the window, for mouse clicks
+	k, ox, oy float64
 }
 
 // ring is a small stereo sample FIFO between the emulation and the audio device.
@@ -136,13 +146,33 @@ func (a *app) setDrumLevel(lv int) {
 }
 
 func (a *app) Update() error {
-	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
-		return ebiten.Termination
-	}
 	pd := a.pad.poll()
 	if pd.quit {
 		return ebiten.Termination
 	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyF3) {
+		a.dip.Reset()
+	}
+	if a.dip.Open {
+		// the machine keeps running, with nothing pressed
+		a.updateDips(pd)
+		if inpututil.IsKeyJustPressed(ebiten.KeyF11) {
+			ebiten.SetFullscreen(!ebiten.IsFullscreen())
+		}
+		a.b.System, a.b.P1, a.b.P2 = 0xff, 0xff, 0xff
+		a.b.RunFrame()
+		a.ring.write(a.b.DrainSamples())
+		a.tr.Frame(a.b, 0xff)
+		a.frames++
+		if a.toastT > 0 {
+			a.toastT--
+		}
+		return nil
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
+		return ebiten.Termination
+	}
+	a.dipOpenInput(pd)
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) || pd.view {
 		a.view = (a.view + 1) % 2
 		a.saveSettings()
@@ -263,12 +293,17 @@ func (a *app) Draw(screen *ebiten.Image) {
 	pal := a.b.Palette()
 	video.Upright(a.up, a.b.Frame[:], &pal)
 	img := a.up
-	if a.view == 0 {
+	if a.dip.Open {
+		a.dip.Frames = a.frames
+		a.dip.Draw(a.land)
+		img = a.land
+	} else if a.view == 0 {
 		video.Upright(a.hud, a.b.Tiles[:], &pal)
 		video.Landscape(a.land, a.up, a.hud)
 		if a.plus {
 			stats.DrawPanels(a.land, a.tr)
 		}
+		a.dip.DrawButton(a.land, dipButton, a.hoverBtn, a.tr.Active)
 		img = a.land
 	}
 	if a.toastT > 0 {
@@ -289,7 +324,8 @@ func (a *app) Draw(screen *ebiten.Image) {
 	}
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Scale(k, k)
-	op.GeoM.Translate((float64(sw)-k*float64(w))/2, (float64(sh)-k*float64(h))/2)
+	a.k, a.ox, a.oy = k, (float64(sw)-k*float64(w))/2, (float64(sh)-k*float64(h))/2
+	op.GeoM.Translate(a.ox, a.oy)
 	screen.DrawImage(a.screen, op)
 }
 
@@ -309,6 +345,9 @@ type settings struct {
 	RetroSFX bool // zero-period tones silent, as Retrocade played them
 	Cabinet  bool // bass roll-off like an arcade speaker
 	Wide     bool // hard left / right split instead of the blended stereo
+	DSW1     *int // DIP switch banks
+	DSW2     *int
+	DSW3     *int
 }
 
 func configFile(name string) string {
@@ -324,7 +363,8 @@ func (a *app) saveSettings() {
 	if f == "" {
 		return
 	}
-	d, _ := json.Marshal(settings{View: a.view, Plus: a.plus, Roland: a.roland, Drums: &a.drumLv, RetroSFX: a.retro, Cabinet: a.cab, Wide: a.wide})
+	d1, d2, d3 := int(a.b.DSW1), int(a.b.DSW2), int(a.b.DSW3)
+	d, _ := json.Marshal(settings{View: a.view, Plus: a.plus, Roland: a.roland, Drums: &a.drumLv, RetroSFX: a.retro, Cabinet: a.cab, Wide: a.wide, DSW1: &d1, DSW2: &d2, DSW3: &d3})
 	_ = os.MkdirAll(filepath.Dir(f), 0o755)
 	_ = os.WriteFile(f, d, 0o644)
 }
@@ -463,6 +503,14 @@ func main() {
 	}
 	b := board.New(roms)
 	st := loadSettings()
+	for _, v := range []struct {
+		p   *int
+		dst *byte
+	}{{st.DSW1, &b.DSW1}, {st.DSW2, &b.DSW2}, {st.DSW3, &b.DSW3}} {
+		if v.p != nil {
+			*v.dst = byte(*v.p)
+		}
+	}
 	for _, arg := range os.Args[1:] {
 		switch arg {
 		case "-classic", "--classic":
@@ -485,6 +533,8 @@ func main() {
 		tr:   stats.New(),
 	}
 	b.OnDrum = func(cmd byte) { b.TriggerDrum(int(cmd)) }
+	a.dip = b.DIPScreen()
+	a.dip.Changed, a.dip.Say = a.saveSettings, a.say
 	lv := 100
 	if st.Drums != nil {
 		lv = *st.Drums

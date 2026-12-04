@@ -49,11 +49,21 @@ left / right split.
 ## Controls
 
 Arrows move, Z / Space / Left Ctrl fire, 5 coin, 1 / 2 start, L widescreen / original upright,
-P Gyruss+ panels on / off, D drums (Roland / original), - / = Roland drum level, S effects style, B bass, W stereo, F11 full screen, Esc quit, 9 service.
+P Gyruss+ panels on / off, D drums (Roland / original), - / = Roland drum level, S effects style, B bass, W stereo, Tab DIP switches, F3 reset, F11 full screen, Esc quit, 9 service.
 
 **Gamepad:** D-pad / left stick move, A or B fire, Select = coin, Start = 1 player, X or Y = 2 players,
-right bumper = change view, left bumper = Gyruss+ panels, right-stick click = drums, hold Select + Start for a
+right bumper = change view, left bumper = Gyruss+ panels, right-stick click = drums, left-stick click = DIP switches, hold Select + Start for a
 second to quit.
+
+## DIP switches
+
+Click **DIP SWITCHES** at the bottom of the left panel, press **Tab**, or click the left stick on a gamepad. All three
+banks are drawn as they sit on the board: click any switch to flip it, or click a setting to step through its
+values (each one lists the switches it uses; the settings come from MAME's `gyruss` driver). The game reads the
+switches when it starts up, so after a change press the big **RESET** button (it flashes "RESET TO APPLY CHANGES"
+until you do); **F3** resets any time too. **DEFAULTS** puts the factory settings back. The button is greyed out
+while a game is being played, because a reset would end it (Tab still opens the screen). The switches are saved
+with your settings. Keyboard: arrows move, Enter changes. Gamepad: D-pad moves, A changes, B closes.
 
 ## Classic or Plus
 

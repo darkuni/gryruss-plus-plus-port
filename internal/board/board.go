@@ -115,7 +115,7 @@ type Board struct {
 
 // New builds a board around a loaded ROM set.
 func New(r *assets.ROMs) *Board {
-	b := &Board{roms: r, System: 0xff, P1: 0xff, P2: 0xff, DSW1: 0xff, DSW2: 0x3b, DSW3: 0xfe}
+	b := &Board{roms: r, System: 0xff, P1: 0xff, P2: 0xff, DSW1: DefaultDSW1, DSW2: DefaultDSW2, DSW3: DefaultDSW3}
 	b.Main.Bus = &mainBus{b}
 	b.Sub.Bus = &subBus{b}
 	b.Sub.Decrypt = konami1
