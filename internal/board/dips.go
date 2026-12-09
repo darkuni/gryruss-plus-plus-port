@@ -1,6 +1,6 @@
 package board
 
-import "gyruss/internal/dipui"
+import "github.com/darkuni/gryruss-plus-plus-port/internal/dipui"
 
 // Factory DIP settings (MAME gyruss driver): 1 coin 1 credit on both
 // chutes; 3 lives, upright, bonus at 30k / 90k / every 60k, difficulty 5,

@@ -12,11 +12,11 @@ import (
 	"strconv"
 	"strings"
 
-	"gyruss/internal/assets"
-	"gyruss/internal/board"
-	"gyruss/internal/drums"
-	"gyruss/internal/stats"
-	"gyruss/internal/video"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/assets"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/board"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/drums"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/stats"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/video"
 )
 
 var tr = stats.New()

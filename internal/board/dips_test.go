@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"gyruss/internal/assets"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/assets"
 )
 
 // TestLivesSwitch checks the DIP screen's switches reach the game: a game

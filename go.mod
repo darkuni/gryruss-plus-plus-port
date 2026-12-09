@@ -1,4 +1,4 @@
-module gyruss
+module github.com/darkuni/gryruss-plus-plus-port
 
 go 1.24
 

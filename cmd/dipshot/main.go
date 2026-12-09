@@ -13,11 +13,11 @@ import (
 	"os"
 	"strconv"
 
-	"gyruss/internal/assets"
-	"gyruss/internal/board"
-	"gyruss/internal/dipui"
-	"gyruss/internal/stats"
-	"gyruss/internal/video"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/assets"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/board"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/dipui"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/stats"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/video"
 )
 
 func save(img image.Image, name string) {

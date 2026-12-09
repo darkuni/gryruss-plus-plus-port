@@ -1,4 +1,4 @@
-package main
+package cabinet
 
 const quitFrames = 60
 
@@ -22,7 +22,7 @@ func (t *padTracker) buttons(sel, start bool) (start1, coin, quit bool) {
 	if sel && start {
 		t.bothHeld++
 		t.selUsed = true
-		quit = t.bothHeld >= quitFrames
+		quit = t.bothHeld == quitFrames // once per hold
 	} else {
 		t.bothHeld = 0
 	}

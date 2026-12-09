@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"os"
 
-	"gyruss/internal/board"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/board"
 )
 
 // Places on the way to Earth. Stages 1 and 2 warp towards Neptune, stage 3

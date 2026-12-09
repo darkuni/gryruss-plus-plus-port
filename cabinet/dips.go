@@ -1,11 +1,11 @@
-package main
+package cabinet
 
 import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
-	"gyruss/internal/dipui"
-	"gyruss/internal/video"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/dipui"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/video"
 )
 
 // dipButton is where the DIP SWITCHES button sits in the left bar, between
@@ -13,7 +13,7 @@ import (
 var dipButton = dipui.Rect{X: 3, Y: 176, W: video.SideW - 8, H: 14}
 
 // canvas converts a window position to canvas pixels.
-func (a *app) canvas(x, y int) (int, int) {
+func (a *Cabinet) canvas(x, y int) (int, int) {
 	if a.k == 0 {
 		return -1, -1
 	}
@@ -22,7 +22,7 @@ func (a *app) canvas(x, y int) (int, int) {
 
 // dipOpenInput handles the ways into the DIP screen while it is closed:
 // Tab, a left stick click, or a click on the button (not during a game).
-func (a *app) dipOpenInput(pd padState) {
+func (a *Cabinet) dipOpenInput(pd padState) {
 	if inpututil.IsKeyJustPressed(ebiten.KeyTab) || pd.dips {
 		a.openDips(pd.dips)
 		return
@@ -43,7 +43,7 @@ func (a *app) dipOpenInput(pd padState) {
 	}
 }
 
-func (a *app) openDips(pad bool) {
+func (a *Cabinet) openDips(pad bool) {
 	a.dip.Open, a.dip.Focus = true, -1
 	if pad {
 		a.dip.Focus = 0
@@ -53,7 +53,7 @@ func (a *app) openDips(pad bool) {
 }
 
 // updateDips handles the DIP screen while it is open.
-func (a *app) updateDips(pd padState) {
+func (a *Cabinet) updateDips(pd padState) {
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) || inpututil.IsKeyJustPressed(ebiten.KeyTab) || pd.dips || pd.b {
 		a.dip.Open = false
 		return

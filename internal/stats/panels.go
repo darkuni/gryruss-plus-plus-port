@@ -5,7 +5,7 @@ import (
 	"image"
 	"image/color"
 
-	"gyruss/internal/video"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/video"
 )
 
 var (

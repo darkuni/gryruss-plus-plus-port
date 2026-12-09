@@ -5,11 +5,11 @@
 package board
 
 import (
-	"gyruss/internal/assets"
-	"gyruss/internal/ay8910"
-	"gyruss/internal/i8039"
-	"gyruss/internal/m6809"
-	"gyruss/internal/z80"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/assets"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/ay8910"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/i8039"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/m6809"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/z80"
 )
 
 // Input bits (active low) of the SYSTEM and player ports.
