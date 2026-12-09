@@ -147,6 +147,10 @@ func (e *Engine) Status() string {
 	return ""
 }
 
+// Showing reports whether a pop-up is on screen (for hosts that only draw
+// an overlay when there is one).
+func (e *Engine) Showing() bool { return len(e.toasts) > 0 }
+
 // Has reports whether an achievement is earned.
 func (e *Engine) Has(id int) bool { _, ok := e.got[id]; return ok }
 
