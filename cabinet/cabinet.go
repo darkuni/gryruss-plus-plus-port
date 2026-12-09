@@ -23,6 +23,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/achieve"
 	"image"
 	"os"
 	"path/filepath"
@@ -76,6 +77,8 @@ type Cabinet struct {
 	// embedded: running inside a host program (Arcade++)
 	embedded bool
 	player   *audio.Player
+	ach      *achieve.Engine
+	run      achRun // this game's achievement progress
 }
 
 // ring is a small stereo sample FIFO between the emulation and the audio
@@ -325,6 +328,7 @@ func (a *Cabinet) Update() error {
 	a.b.RunFrame()
 	a.ring.write(a.b.DrainSamples())
 	a.tr.Frame(a.b, joy)
+	a.updateAchievements()
 	a.frames++
 	if a.toastT > 0 {
 		a.toastT--
@@ -350,7 +354,10 @@ func (a *Cabinet) Draw(screen *ebiten.Image) {
 			stats.DrawPanels(a.land, a.tr)
 		}
 		a.dip.DrawButton(a.land, dipButton, a.hoverBtn, a.tr.Active)
+		a.drawAchievements(a.land, video.SideW)
 		img = a.land
+	} else {
+		a.drawAchievements(a.up, 0)
 	}
 	if a.toastT > 0 {
 		stats.DrawToast(img, a.toast)
@@ -598,6 +605,7 @@ func New(opt Options) (*Cabinet, error) {
 		a.tr.Load(f)
 	}
 	a.tr.Attach(b)
+	a.ach = achieve.New(achievementGame, achievementList, ctx)
 	a.player, err = ctx.NewPlayer(a.ring)
 	if err != nil {
 		return nil, err
