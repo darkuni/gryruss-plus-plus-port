@@ -24,6 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/darkuni/gryruss-plus-plus-port/internal/achieve"
+	"github.com/darkuni/gryruss-plus-plus-port/internal/hiscore"
 	"image"
 	"os"
 	"path/filepath"
@@ -77,6 +78,7 @@ type Cabinet struct {
 	// embedded: running inside a host program (Arcade++)
 	embedded bool
 	player   *audio.Player
+	hi       *hiscore.Table // the high-score table, kept between sessions
 	ach      *achieve.Engine
 	run      achRun // this game's achievement progress
 }
@@ -329,6 +331,7 @@ func (a *Cabinet) Update() error {
 	a.ring.write(a.b.DrainSamples())
 	a.tr.Frame(a.b, joy)
 	a.updateAchievements()
+	a.hi.Frame()
 	a.frames++
 	if a.toastT > 0 {
 		a.toastT--
@@ -606,6 +609,12 @@ func New(opt Options) (*Cabinet, error) {
 	}
 	a.tr.Attach(b)
 	a.ach = achieve.New(achievementGame, achievementList, ctx)
+	{
+		mem := a.b.MainRAM[:] // MAME hiscore.dat's gyruss entry
+		a.hi = hiscore.New("gyruss",
+			hiscore.Region{Mem: mem, Off: 0x488, Len: 0x28, Start: 0x00, End: 0x83},
+			hiscore.Region{Mem: mem, Off: 0x40b, Len: 0x3, Start: 0x00, End: 0x01})
+	}
 	a.player, err = ctx.NewPlayer(a.ring)
 	if err != nil {
 		return nil, err
